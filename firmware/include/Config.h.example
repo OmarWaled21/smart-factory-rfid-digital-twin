@@ -1,0 +1,78 @@
+/**
+ * @file Config.h.example
+ * @brief Sanitized hardware pinout, network, and terminal timing configuration template.
+ *
+ * Copy this file to `Config.h` before building for target hardware.
+ * NEVER commit real Wi-Fi credentials, internal IP addresses, or production tokens.
+ */
+
+#ifndef SMART_FACTORY_RFID_CONFIG_H_EXAMPLE
+#define SMART_FACTORY_RFID_CONFIG_H_EXAMPLE
+
+#include <cstdint>
+
+// -----------------------------------------------------------------------------
+// Network & Server Provisioning (Sanitized Placeholders)
+// -----------------------------------------------------------------------------
+#define WIFI_SSID           "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD       "YOUR_WIFI_PASSWORD"
+
+#define SERVER_HOST         "factory.example.local"
+#define SERVER_HTTP_PORT    8000
+#define SERVER_WS_PORT      8000
+#define SERVER_SCAN_PATH    "/api/factory/scan"
+#define SERVER_WS_PATH      "/ws/factory"
+#define SERVER_AUTH_TOKEN   "YOUR_DEVICE_API_TOKEN"
+
+#define STATION_ID          "STN-SEW-01"
+#define FIRMWARE_VERSION    "1.0.0"
+
+// -----------------------------------------------------------------------------
+// ESP32-WROOM-32 Hardware Pin Definitions
+// -----------------------------------------------------------------------------
+
+// PN532 RFID/NFC Reader (Hardware VSPI Bus)
+constexpr uint8_t PIN_PN532_SS      = 5;   // VSPI Chip Select (NSS)
+constexpr uint8_t PIN_PN532_RST     = 16;  // PN532 Hardware Reset (Active-LOW pulse)
+constexpr uint8_t PIN_PN532_SCK     = 18;  // VSPI Clock
+constexpr uint8_t PIN_PN532_MISO    = 19;  // VSPI MISO
+constexpr uint8_t PIN_PN532_MOSI    = 23;  // VSPI MOSI
+
+// ST7920 128x64 Graphical LCD (U8g2 Software SPI)
+constexpr uint8_t PIN_GLCD_SCK      = 15;  // GLCD E / SCLK
+constexpr uint8_t PIN_GLCD_MOSI     = 2;   // GLCD RW / SID (MOSI)
+constexpr uint8_t PIN_GLCD_CS       = 13;  // GLCD RS / CS
+
+// DS3231 Precision RTC (Hardware I2C Bus)
+constexpr uint8_t PIN_I2C_SDA       = 21;  // I2C Data
+constexpr uint8_t PIN_I2C_SCL       = 22;  // I2C Clock
+
+// External 555 Hardware Watchdog & Audible Operator Feedback
+constexpr uint8_t PIN_WDT_HEARTBEAT = 4;   // External 555 Timer Watchdog Reset Pulse
+constexpr uint8_t PIN_BUZZER        = 17;  // Active Piezo Buzzer Driver (NPN/MOSFET)
+
+// -----------------------------------------------------------------------------
+// Domain Timing & Reliability Constants
+// -----------------------------------------------------------------------------
+constexpr uint32_t BOOT_STABILIZATION_MS      = 3500UL;   // Ignore RF noise during boot
+constexpr uint32_t INTER_SCAN_COOLDOWN_MS     = 800UL;    // Min gap between distinct tag scans
+constexpr uint32_t SAME_UID_HOLD_MS           = 3000UL;   // Suppress duplicate hold on antenna
+constexpr uint32_t DISPLAY_UID_EXPIRY_MS      = 60000UL;  // Clear last UID from GLCD after 60s
+
+constexpr uint8_t  ANTI_FLAP_FAILURE_COUNT    = 3;        // Consecutive failures -> offline
+constexpr uint32_t WIFI_LOST_ALARM_DELAY_MS   = 10000UL;  // Wait 10s disconnect before alarm
+constexpr uint32_t ALARM_PULSE_1_ON_MS        = 600UL;    // First alarm tone ON duration
+constexpr uint32_t ALARM_PULSE_GAP_MS         = 30UL;     // Short silent gap between pulses
+constexpr uint32_t ALARM_PULSE_2_ON_MS        = 600UL;    // Second alarm tone ON duration
+constexpr uint32_t ALARM_REST_MS              = 120000UL; // 120s silent rest before repeating
+
+constexpr uint32_t WDT_HEARTBEAT_CADENCE_MS   = 2000UL;   // Pulse external 555 every 2000ms
+constexpr uint32_t WDT_PULSE_WIDTH_MS         = 10UL;     // 10ms HIGH pulse width
+constexpr uint32_t WDT_STALE_TIMEOUT_MS       = 5000UL;   // Stop pulsing if loop stalls >= 5s
+
+constexpr uint16_t RTC_MIN_VALID_YEAR         = 2024;     // Reject uninitialized DS3231 epoch
+constexpr uint32_t OFFLINE_QUEUE_CAPACITY     = 64;       // NVS ring buffer capacity (records)
+constexpr uint32_t OFFLINE_FLUSH_INTERVAL_MS  = 5000UL;   // Retry interval for backlog flush
+constexpr uint32_t HTTP_SYNC_TIMEOUT_MS       = 3000UL;   // Bounded HTTP client timeout
+
+#endif // SMART_FACTORY_RFID_CONFIG_H_EXAMPLE
